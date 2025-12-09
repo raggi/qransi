@@ -37,11 +37,7 @@ func Render(w io.Writer, bitmap [][]bool) error {
 	if size%2 == 1 {
 		for col := 0; col < size; col++ {
 			topDark := isModuleDark(bitmap, size-1, col)
-			if topDark {
-				buf.WriteString("\x1b[30m▀")
-			} else {
-				buf.WriteString("▀")
-			}
+			buf.WriteString(blockCode(topDark, true))
 		}
 		buf.WriteString("\x1b[0m\n")
 	}
@@ -59,17 +55,15 @@ func isModuleDark(bitmap [][]bool, row, col int) bool {
 	}
 	return !bitmap[row][col]
 }
-
-// blockCode returns the ANSI escape sequence for rendering a pair of modules.
 func blockCode(top, bottom bool) string {
 	switch {
 	case !top && !bottom:
-		return "\x1b[37;47m▀" // white on white
-	case top && !bottom:
-		return "\x1b[30;47m▀" // black on white
+		return "\x1b[37;47m▄"
 	case !top && bottom:
-		return "\x1b[37;40m▀" // white on black
+		return "\x1b[30;47m▄"
+	case top && !bottom:
+		return "\x1b[37;40m▄"
 	default:
-		return "\x1b[30;40m▀" // black on black
+		return "\x1b[30;40m▄"
 	}
 }
